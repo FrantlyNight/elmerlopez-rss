@@ -1,0 +1,24 @@
+# Coloque este arquivo em .github/workflows/atualizar-feed.yml
+# Atualiza o feed.xml a cada 6 horas e publica no GitHub Pages.
+name: Atualizar feed RSS
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 gerar_feed.py
+      - run: |
+          git config user.name "rss-bot"
+          git config user.email "rss-bot@users.noreply.github.com"
+          git add feed.xml
+          git diff --cached --quiet || git commit -m "Atualiza feed"
+          git push
